@@ -1,3 +1,8 @@
 supabase/
 PLAN.md
 README.md
+.env
+.env.*
+.vercel
+.gitignore
+.vercelignore
