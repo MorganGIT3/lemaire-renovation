@@ -2,6 +2,8 @@
 
 Application de démo (entreprise fictive) en **HTML + CSS + JavaScript**, sans installation ni compilation.
 
+**En ligne : https://lemaire-renovation.vercel.app** — chaque envoi sur la branche `main` de ce dépôt met le site à jour automatiquement (Vercel).
+
 ## 1. Ouvrir l'application
 
 - **Sur l'ordinateur** : double-clic sur `index.html` → elle s'ouvre dans Google Chrome.
