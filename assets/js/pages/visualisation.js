@@ -1,9 +1,24 @@
 /* =====================================================================
-   7. Visualisation IA — photo d'une pièce + style → pièce rénovée, curseur avant / après
+   7. Visualisation IA — photo d'un terrain ou d'une pièce + projet → rendu réaliste,
+   à comparer avec le curseur avant / après
    ===================================================================== */
 (function () {
   'use strict';
   const U = window.U, $ = U.$, $$ = U.$$;
+
+  const PROJETS = [
+    { id: 'piscine', label: 'Piscine', icon: 'droplets', texte: 'Une piscine rectangulaire avec margelles claires et deux transats' },
+    { id: 'terrasse', label: 'Terrasse bois', icon: 'layers', texte: 'Une terrasse en bois exotique avec un salon de jardin' },
+    { id: 'pergola', label: 'Pergola', icon: 'sun', texte: 'Une pergola bioclimatique avec éclairage intégré' },
+    { id: 'cuisine', label: 'Cuisine d\'été', icon: 'flame', texte: 'Une cuisine d\'été en pierre avec plancha et bar' },
+  ];
+  const STYLES = [
+    { id: 'moderne', label: 'Moderne', colors: ['#E7E5E4', '#0EA5E9', '#1C1917'], prompt: 'modern contemporary style, clean lines, light stone, matte black accents' },
+    { id: 'mediterraneen', label: 'Méditerranéen', colors: ['#FBF8F1', '#C96F4A', '#5E9E8D'], prompt: 'Mediterranean style, white lime, terracotta, olive trees' },
+    { id: 'naturel', label: 'Naturel', colors: ['#D8C3A5', '#6B8E5A', '#8E7F6F'], prompt: 'natural style, wood, stone and lush plants' },
+    { id: 'contemporain', label: 'Contemporain', colors: ['#2F3B4C', '#B8975A', '#E8E1D5'], prompt: 'high-end contemporary style, anthracite and warm wood' },
+  ];
+  const STEPS = ['Analyse de la photo…', 'Repérage du terrain et de la perspective…', 'Création du projet…', 'Rendu réaliste : matériaux et lumière…'];
 
   /** Curseur avant / après, avec balayage d'introduction */
   function beforeAfter(host, before, after, { intro = true } = {}) {
@@ -17,7 +32,7 @@
     const end = () => { dragging = false; ba.classList.remove('dragging'); };
     ba.addEventListener('pointerup', end); ba.addEventListener('pointercancel', end);
     if (intro && !U.reduced()) {
-      const keys = [[0, 100], [900, 8], [1500, 50]]; const t0 = performance.now();
+      const keys = [[0, 100], [1100, 6], [1800, 50]]; const t0 = performance.now();
       const ease = (t) => 1 - Math.pow(1 - t, 3);
       const step = (now) => {
         const t = now - t0; let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
@@ -30,31 +45,38 @@
     }
   }
 
+  async function toBlob(src) {
+    if (String(src).startsWith('data:')) return U.dataURLtoBlob(src);
+    const r = await fetch(src); return r.blob();
+  }
+
   Pages.visualisation = {
     title: 'Visualisation IA',
     render(el) {
-      let photo = null, style = Settings.get('visStyle', 'moderne'), ctrl = null, tick = null, current = null;
+      let photo = Settings.get('visPhotoDefault', true) ? Demo.IMAGE_AVANT : null;
+      let projet = PROJETS[0], style = STYLES.find((s) => s.id === Settings.get('visStyle2')) || STYLES[0];
+      let ctrl = null, tick = null, current = null;
       el.innerHTML = App.hero({
         kicker: `${icon('wand-sparkles', '', 15)}Montre le résultat avant les travaux`,
         title: 'Visualisation IA',
-        sub: 'Prends la pièce en photo, choisis un style : l\'IA génère la pièce rénovée, à comparer avec le curseur avant / après.',
+        sub: 'Prends le terrain ou la pièce en photo, décris le projet : l\'IA génère le rendu, à comparer avec le curseur avant / après.',
       }) + `<div class="page-body"><div class="vis-layout">
         <div class="card rise"><div class="card-body" style="display:flex;flex-direction:column;gap:18px">
-          <div><div class="label" style="margin-bottom:10px">1 · La pièce en photo</div><div class="drop-photo" id="vPhoto"></div></div>
-          <div><div class="label" style="margin-bottom:10px">2 · Le style</div><div class="style-grid" id="vStyles">${AI.STYLES.map((s) => `<button class="style ${s.id === style ? 'on' : ''}" data-s="${s.id}"><div class="sw">${s.colors.map((c) => `<i style="background:${c}"></i>`).join('')}</div><b>${s.label}</b><span>${s.sub}</span></button>`).join('')}</div></div>
-          <label class="field"><span class="label">3 · Une précision ? <span class="muted" style="font-weight:500">(facultatif)</span></span><input class="input" id="vExtra" placeholder="Ex. : garder la fenêtre, douche à l'italienne, carrelage gris clair"></label>
-          <button class="btn btn-primary btn-lg btn-block press" id="vGo">${icon('wand-sparkles')}Générer la pièce rénovée</button>
-          <div class="xs muted" id="vProv" style="text-align:center;margin-top:-8px"></div>
+          <div><div class="label" style="margin-bottom:10px">1 · La photo</div><div class="drop-photo" id="vPhoto"></div></div>
+          <div><div class="label" style="margin-bottom:10px">2 · Le projet</div>
+            <div class="chips wrap" id="vProjets">${PROJETS.map((p) => `<button class="chip ${p.id === projet.id ? 'on' : ''}" data-p="${p.id}">${icon(p.icon, '', 16)}${p.label}</button>`).join('')}</div>
+            <textarea class="textarea mt-12" id="vTexte" rows="2" style="min-height:64px">${U.esc(projet.texte)}</textarea></div>
+          <div><div class="label" style="margin-bottom:10px">3 · Le style</div>
+            <div class="chips wrap" id="vStyles">${STYLES.map((s) => `<button class="chip ${s.id === style.id ? 'on' : ''}" data-s="${s.id}"><span style="display:inline-flex;gap:2px">${s.colors.map((c) => `<i style="width:9px;height:9px;border-radius:50%;background:${c};display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i>`).join('')}</span>${s.label}</button>`).join('')}</div></div>
+          <button class="btn btn-primary btn-lg btn-block press" id="vGo">${icon('wand-sparkles')}Générer la visualisation</button>
         </div></div>
         <div class="col" style="gap:16px"><div id="vResult"></div><div id="vHist"></div></div>
       </div></div>`;
-      const prov = AI.imageProviderLabel();
-      $('#vProv', el).textContent = prov ? 'Génération via ' + prov + ' · 10 à 40 secondes' : '';
 
       const paintPhoto = () => {
         const host = $('#vPhoto', el);
-        host.innerHTML = photo ? `<img src="${photo}" alt="Photo de la pièce"><button class="btn btn-white btn-sm change">${icon('camera')}Changer</button>` : `<span class="ico-tile lg grad">${icon('camera', '', 24)}</span><b>Prendre la pièce en photo</b><span class="small muted">ou choisir une photo existante</span>`;
-        host.style.minHeight = photo ? '260px' : '';
+        host.innerHTML = photo ? `<img src="${U.esc(photo)}" alt="Photo"><button class="btn btn-white btn-sm change">${icon('camera')}Changer</button>` : `<span class="ico-tile lg grad">${icon('camera', '', 24)}</span><b>Prendre une photo</b><span class="small muted">ou choisir une photo existante</span>`;
+        host.style.minHeight = photo ? '240px' : '';
       };
       paintPhoto();
       $('#vPhoto', el).addEventListener('click', async () => {
@@ -63,12 +85,11 @@
         try { photo = await U.compressImage(files[0], { max: 1536, quality: 0.86 }); paintPhoto(); U.buzz(8); }
         catch (err) { U.toast('Photo illisible : ' + err.message, { type: 'error' }); }
       });
-      $('#vStyles', el).addEventListener('click', (e) => { const b = e.target.closest('.style'); if (!b) return; style = b.dataset.s; Settings.set('visStyle', style); $$('.style', $('#vStyles', el)).forEach((x) => x.classList.toggle('on', x === b)); });
+      $('#vProjets', el).addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; projet = PROJETS.find((p) => p.id === b.dataset.p); $$('.chip', $('#vProjets', el)).forEach((x) => x.classList.toggle('on', x === b)); $('#vTexte', el).value = projet.texte; });
+      $('#vStyles', el).addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; style = STYLES.find((s) => s.id === b.dataset.s); Settings.set('visStyle2', style.id); $$('.chip', $('#vStyles', el)).forEach((x) => x.classList.toggle('on', x === b)); });
 
       const res = $('#vResult', el);
-      const empty = () => {
-        res.innerHTML = AI.can('image') ? `<div class="card rise"><div class="empty" style="padding:48px 22px"><span class="ico-tile grad" style="width:60px;height:60px;border-radius:20px">${icon('wand-sparkles', '', 28)}</span><b>La pièce rénovée apparaîtra ici</b>Avec un curseur pour comparer avant et après.</div></div>` : AI.lockedHTML('image');
-      };
+      const empty = () => { res.innerHTML = `<div class="card rise"><div class="empty" style="padding:48px 22px"><span class="ico-tile grad" style="width:60px;height:60px;border-radius:20px">${icon('wand-sparkles', '', 28)}</span><b>Le rendu apparaîtra ici</b>Avec un curseur pour comparer avant et après.</div></div>`; };
       empty();
 
       const paintHist = () => {
@@ -77,20 +98,23 @@
         U.hydrateMedia($('#vHist', el));
       };
       paintHist();
-      $('#vHist', el).addEventListener('click', async (e) => { const b = e.target.closest('[data-v]'); if (!b) return; const v = Store.get('visuels', b.dataset.v); if (v) show(v, false); });
+      $('#vHist', el).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; const v = Store.get('visuels', b.dataset.v); if (v) show(v, false); });
 
       async function show(v, intro) {
         current = v;
         const [before, after] = await Promise.all([U.Media.get(v.before), U.Media.get(v.after)]);
-        res.innerHTML = `<div class="card rise" style="overflow:hidden"><div class="gen-head">${intro ? U.checkSVG('sm') : icon('image', '', 18)}<b>${U.esc(v.styleLabel)}</b><span class="muted small">· ${U.fmtDate(v.date)}${v.secs ? ' · ' + U.nf1.format(v.secs) + ' s' : ''}</span><span class="grow"></span><span class="ai-pill">${icon('sparkles', '', 13)}${U.esc(v.provider || 'IA')}</span></div>
+        res.innerHTML = `<div class="card rise" style="overflow:hidden"><div class="gen-head">${intro ? U.checkSVG('sm') : icon('image', '', 18)}<b>${U.esc(v.styleLabel)}</b><span class="muted small">· ${U.fmtDate(v.date)}${v.secs ? ' · ' + U.nf1.format(v.secs) + ' s' : ''}</span><span class="grow"></span><span class="ai-pill">${icon('sparkles', '', 13)}IA</span></div>
           <div style="padding:12px" id="vBA"></div>
           <div class="row wrap" style="padding:0 12px 14px;gap:8px"><button class="btn btn-primary grow" id="vDl">${icon('download')}Télécharger</button><button class="btn btn-outline grow" id="vShare">${icon('share-2')}Partager</button><button class="btn btn-soft grow" id="vSite">${icon('hard-hat')}Ajouter au chantier</button></div></div>`;
         beforeAfter($('#vBA', res), before, after, { intro });
-        $('#vDl', res).addEventListener('click', () => U.downloadBlob(U.dataURLtoBlob(after), 'renovation-' + v.style + '.jpg'));
+        const fileName = 'visualisation-' + (v.projet || 'projet') + '.jpg';
+        $('#vDl', res).addEventListener('click', async () => { try { U.downloadBlob(await toBlob(after), fileName); } catch (err) { window.open(after, '_blank'); } });
         $('#vShare', res).addEventListener('click', async () => {
-          const f = new File([U.dataURLtoBlob(after)], 'renovation-' + v.style + '.jpg', { type: 'image/jpeg' });
-          if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Projet de rénovation — ' + v.styleLabel }); } catch (err) { /* annulé */ } }
-          else { U.downloadBlob(f, f.name); U.toast('Image téléchargée (partage indisponible ici)'); }
+          try {
+            const f = new File([await toBlob(after)], fileName, { type: 'image/jpeg' });
+            if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: v.styleLabel }); } catch (err) { /* annulé */ } }
+            else { U.downloadBlob(f, f.name); U.toast('Image téléchargée (partage indisponible ici)'); }
+          } catch (err) { window.open(after, '_blank'); }
         });
         $('#vSite', res).addEventListener('click', () => siteSheet(v));
         paintHist();
@@ -98,29 +122,40 @@
 
       async function run() {
         if (ctrl) { ctrl.abort(); return; }
-        if (!photo) { U.toast('Commence par prendre la pièce en photo', { type: 'warn', icon: 'camera' }); $('#vPhoto', el).classList.add('shake'); setTimeout(() => $('#vPhoto', el).classList.remove('shake'), 500); return; }
-        if (!AI.can('image')) { res.innerHTML = AI.lockedHTML('image'); return; }
-        const s = AI.STYLES.find((x) => x.id === style) || AI.STYLES[0];
+        if (!photo) { U.toast('Commence par prendre une photo', { type: 'warn', icon: 'camera' }); $('#vPhoto', el).classList.add('shake'); setTimeout(() => $('#vPhoto', el).classList.remove('shake'), 500); return; }
+        const texte = $('#vTexte', el).value.trim() || projet.texte;
         const btn = $('#vGo', el); btn.innerHTML = `${icon('square')}Arrêter`; btn.classList.replace('btn-primary', 'btn-dark');
         ctrl = new AbortController();
         const t0 = performance.now();
-        res.innerHTML = `<div class="card ai-box working" style="overflow:hidden"><div class="vis-working"><img src="${photo}" alt=""><div class="scan"></div><div class="over"><span class="ai-orb sm"></span><div class="grow"><b class="ai-shimmer" style="display:block">Rénovation en style ${U.esc(s.label.toLowerCase())}…</b><span class="xs" style="opacity:.75">${U.esc(AI.imageProviderLabel())} génère la pièce · 10 à 40 s</span></div><span class="timer-pill num" id="vTimer" style="background:rgba(255,255,255,.14)">0,0 s</span></div></div></div>`;
-        if (window.innerWidth < 1150) res.scrollIntoView({ behavior: U.reduced() ? 'auto' : 'smooth', block: 'start' });
-        tick = setInterval(() => { const t = $('#vTimer', res); if (t) t.textContent = U.nf1.format((performance.now() - t0) / 1000) + ' s'; }, 100);
+        res.innerHTML = `<div class="card ai-box working" style="overflow:hidden"><div class="vis-working"><img src="${U.esc(photo)}" alt=""><div class="scan"></div><div class="over"><span class="ai-orb sm"></span><div class="grow"><b class="ai-shimmer" style="display:block" id="vStep">${STEPS[0]}</b><span class="xs" style="opacity:.75">${U.esc(projet.label)} · style ${U.esc(style.label.toLowerCase())}</span></div><span class="timer-pill num" id="vTimer" style="background:rgba(255,255,255,.14)">0,0 s</span></div></div></div>`;
+        if (window.innerWidth < 1280) res.scrollIntoView({ behavior: U.reduced() ? 'auto' : 'smooth', block: 'start' });
+        let k = 0;
+        tick = setInterval(() => {
+          const s = (performance.now() - t0) / 1000;
+          const t = $('#vTimer', res); if (t) t.textContent = U.nf1.format(s) + ' s';
+          const n = Math.min(STEPS.length - 1, Math.floor(s / 2.3));
+          if (n !== k) { k = n; const st = $('#vStep', res); if (st) { st.textContent = STEPS[n]; U.animate(st, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); } }
+        }, 100);
         try {
-          let out = await AI.editImage({ image: photo, prompt: AI.visualPrompt(s, $('#vExtra', el).value.trim()), signal: ctrl.signal });
-          if (/^https?:/.test(out)) { const r = await fetch(out); out = await U.fileToDataURL(await r.blob()); }
-          const after = await U.compressImage(out, { max: 1600, quality: 0.88 });
-          const v = { id: U.uid('v'), date: U.todayISO(), style: s.id, styleLabel: 'Style ' + s.label.toLowerCase(), provider: AI.imageProviderLabel(), secs: Math.round((performance.now() - t0) / 100) / 10, before: await U.Media.put(photo), after: await U.Media.put(after) };
+          let input = photo;
+          if (AI.can('image') !== 'demo' && !String(photo).startsWith('data:')) input = await U.fileToDataURL(await toBlob(photo));
+          const prompt = `Edit this photo: ${texte}. Style: ${style.prompt}. Keep exactly the same camera angle, perspective and surroundings (house, fence, trees, sky). Photorealistic, natural daylight, high detail. No text, no watermark.`;
+          const out = await AI.editImage({ image: input, prompt, signal: ctrl.signal });
+          let afterRef;
+          if (String(out).startsWith('data:')) afterRef = await U.Media.put(await U.compressImage(out, { max: 1600, quality: 0.88 }));
+          else if (/^https?:/.test(out)) { try { afterRef = await U.Media.put(await U.compressImage(await U.fileToDataURL(await toBlob(out)), { max: 1600, quality: 0.88 })); } catch (err) { afterRef = out; } }
+          else afterRef = out;
+          const beforeRef = String(photo).startsWith('data:') ? await U.Media.put(photo) : photo;
+          const v = { id: U.uid('v'), date: U.todayISO(), projet: projet.id, style: style.id, styleLabel: projet.label + ' · style ' + style.label.toLowerCase(), provider: AI.imageProviderLabel(), secs: Math.round((performance.now() - t0) / 100) / 10, before: beforeRef, after: afterRef };
           Store.add('visuels', v, true);
           clearInterval(tick);
-          show(v, true);
-          U.toast('Pièce rénovée en ' + U.nf1.format(v.secs) + ' s — fais glisser le curseur', { type: 'success', icon: 'wand-sparkles' });
+          await show(v, true);
+          U.toast('Visualisation prête en ' + U.nf1.format(v.secs) + ' s — fais glisser le curseur', { type: 'success', icon: 'wand-sparkles' });
         } catch (err) {
           clearInterval(tick);
           if (err.code === 'abort' || err.name === 'AbortError') { empty(); U.toast('Génération arrêtée', { type: 'warn' }); }
-          else res.innerHTML = `<div class="notice red rise">${icon('triangle-alert', '', 18)}<span><b>Génération impossible.</b> ${U.esc(err.message)}</span></div>` + (err.code === 'nokey' || err.code === 'auth' ? AI.lockedHTML('image') : '');
-        } finally { ctrl = null; const b = $('#vGo', el); if (b) { b.innerHTML = `${icon('wand-sparkles')}Générer la pièce rénovée`; b.classList.replace('btn-dark', 'btn-primary'); } }
+          else res.innerHTML = `<div class="notice red rise">${icon('triangle-alert', '', 18)}<span><b>Génération impossible.</b> ${U.esc(err.message)}</span></div>`;
+        } finally { ctrl = null; const b = $('#vGo', el); if (b) { b.innerHTML = `${icon('wand-sparkles')}Générer la visualisation`; b.classList.replace('btn-dark', 'btn-primary'); } }
       }
       $('#vGo', el).addEventListener('click', run);
       return () => { ctrl && ctrl.abort(); clearInterval(tick); };

@@ -190,7 +190,8 @@ ${ch.acces ? 'Accès : ' + ch.acces + '\n' : ''}${team.length ? 'Avec lui ce jou
       bubble.innerHTML = '<span class="caret"></span>';
       const caret = bubble.firstElementChild;
       try {
-        await AI.stream(AI.PROMPTS.messageOuvrier(context()), { signal: ctrl.signal, onText: (dl, full) => { text = full; caret.textContent = full; }, onReset: () => { caret.textContent = ''; } });
+        const demoData = { o, ch, c, p, team: Biz.assignments(p.date).filter((x) => x.chantierId === ch.id && x.ouvrierId !== o.id).map((x) => Biz.ouvrier(x.ouvrierId)), todo: (ch.etapes || []).filter((e) => !e.done) };
+        await AI.stream(AI.PROMPTS.messageOuvrier(context(), demoData), { signal: ctrl.signal, onText: (dl, full) => { text = full; caret.textContent = full; }, onReset: () => { caret.textContent = ''; } });
         text = text.trim();
         status.innerHTML = `${U.checkSVG('sm')}<span>Message prêt — tu peux le modifier</span>`;
         bubble.innerHTML = `<textarea id="mText" rows="4">${U.esc(text)}</textarea>`;

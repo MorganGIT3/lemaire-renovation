@@ -195,6 +195,12 @@
         const text = getText();
         if (text.length < 12) { U.toast('Décris le chantier en une phrase ou deux (ou utilise le micro).', { type: 'warn', icon: 'mic' }); transcript.focus(); return; }
         if (!AI.can('text')) { col.innerHTML = AI.lockedHTML('text'); return; }
+        if (!d.clientId) { // le client est cité dans la dictée : on le sélectionne tout seul
+          const plain = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+          const nt = ' ' + plain(text).replace(/[^a-z0-9]+/g, ' ') + ' ';
+          const found = Store.list('clients').find((x) => nt.includes(' ' + plain(x.nom) + ' '));
+          if (found) { d.clientId = found.id; const sel = $('#dClient', el); if (sel) sel.value = found.id; }
+        }
         const c = Biz.client(d.clientId);
         d.source = text; d.lignes = []; d.notesIA = []; d.duree = ''; d.genTime = null;
         if (!d.titre || d.brouillon) d.titre = '';

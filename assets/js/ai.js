@@ -84,6 +84,29 @@
     };
   }
 
+  /* ---------- Mode démo : écriture en direct d'un résultat préparé ---------- */
+  function demoWait(ms, signal) {
+    return new Promise((res, rej) => {
+      if (signal && signal.aborted) return rej(new AIError('Opération annulée', 0, 'abort'));
+      const t = setTimeout(res, ms);
+      if (signal) signal.addEventListener('abort', () => { clearTimeout(t); rej(new AIError('Opération annulée', 0, 'abort')); }, { once: true });
+    });
+  }
+  async function demoStream(req, h = {}) {
+    const text = typeof req.demo === 'function' ? req.demo() : '';
+    const p = Object.assign({ first: 900, chunk: 8, delay: 26, jitter: 26, linePause: 0 }, req.pace || {});
+    const st = { text: '', stopReason: 'end_turn' };
+    await demoWait(p.first + Math.random() * 450, h.signal);
+    let i = 0;
+    while (i < text.length) {
+      const n = Math.max(1, Math.round(p.chunk * (0.6 + Math.random() * 0.9)));
+      const piece = text.slice(i, i + n); i += n;
+      st.text += piece; h.onText && h.onText(piece, st.text);
+      await demoWait(p.delay + Math.random() * p.jitter + (p.linePause && piece.includes('\n') ? Math.random() * p.linePause : 0), h.signal);
+    }
+    return st;
+  }
+
   const AI = {
     MODELS, AIError, jsonLines,
     status: { server: null, error: null, checkedAt: 0 },
@@ -123,15 +146,15 @@
     /** Capacité disponible : 'server' | 'direct' | null */
     can(cap) {
       const s = this.status.server; const k = this.keys();
-      if (cap === 'text') return s && s.text ? 'server' : k.anthropic ? 'direct' : null;
+      if (cap === 'text') return s && s.text ? 'server' : k.anthropic ? 'direct' : 'demo';
       if (cap === 'image') {
         if (s && s.image) return 'server';
         const pref = Settings.get('imgProvider', 'auto');
         if (k.gemini && (pref === 'auto' || pref === 'gemini')) return 'direct';
         if (k.openai && (pref === 'auto' || pref === 'openai')) return 'direct';
-        return null;
+        return 'demo';
       }
-      if (cap === 'sms') return s && s.sms ? 'server' : null;
+      if (cap === 'sms') return s && s.sms ? 'server' : 'demo';
       return null;
     },
     imageProviderLabel() {
@@ -156,6 +179,7 @@
     async stream(req, handlers = {}) {
       const mode = this.can('text');
       if (!mode) throw new AIError(this.missing('text').title, 0, 'nokey');
+      if (mode === 'demo') return demoStream(req, handlers);
       const params = buildParams(req);
       const st = { text: '', stopReason: null, onText: handlers.onText, onReset: handlers.onReset };
       try {
@@ -179,6 +203,7 @@
     async editImage({ image, prompt, signal }) {
       const mode = this.can('image');
       if (!mode) throw new AIError(this.missing('image').title, 0, 'nokey');
+      if (mode === 'demo') { await demoWait(8200 + Math.random() * 1400, signal); return Demo.IMAGE_APRES; }
       if (mode === 'server') {
         const r = await this.serverJSON('image', { image, prompt }, { signal });
         if (!r || !r.image) throw new AIError('Aucune image reçue du serveur.', 500);
@@ -193,7 +218,10 @@
     warmup() { if (this.can('text') === 'direct') loadSDK().catch(() => {}); },
 
     /** Envoi d'un vrai SMS (serveur uniquement : Brevo ou Twilio) */
-    async sms(to, text) { return this.serverJSON('sms', { to: U.phoneE164(to), text }); },
+    async sms(to, text) {
+      if (this.can('sms') === 'demo') { await demoWait(850 + Math.random() * 500); return { ok: true, provider: 'demo' }; }
+      return this.serverJSON('sms', { to: U.phoneE164(to), text });
+    },
   };
 
   async function geminiEdit(key, image, prompt, signal) {
@@ -263,6 +291,7 @@ Réponds uniquement avec des lignes JSON, une par ligne, sans texte autour et sa
 Commence par le titre, puis les lots et leurs lignes, puis 2 à 5 notes, puis la durée. Les notes s'adressent à Thomas : courtes, concrètes, en français.`;
       return {
         model: 'smart', maxTokens: 6000, effort: 'high',
+        demo: () => Demo.devis(ctx), pace: { first: 1150, chunk: 9, delay: 26, jitter: 30, linePause: 120 },
         system: [{ type: 'text', text: rules }, { type: 'text', text: libraryText(), cache_control: { type: 'ephemeral' } }],
         messages: [{ role: 'user', content: `Client : ${ctx.client}\nAdresse du chantier : ${ctx.adresse || 'non précisée'}\nLogement de plus de 2 ans, sauf mention contraire dans la description.\n\nDescription du chantier :\n« ${ctx.texte} »` }],
       };
@@ -288,7 +317,7 @@ Uniquement des lignes JSON, une par ligne, sans texte autour :
       const content = [];
       (ctx.photos || []).forEach((ph) => { const p = U.dataURLparts(ph); if (p) content.push({ type: 'image', source: { type: 'base64', media_type: p.mime, data: p.data } }); });
       content.push({ type: 'text', text: `Type de travaux : ${ctx.type}\nSurface : ${ctx.surface} m²\nGamme : ${ctx.gamme}\n${ctx.notes ? 'Précisions du client : ' + ctx.notes + '\n' : ''}${content.length ? 'Photos de la pièce jointes ci-dessus.' : 'Pas de photo.'}` });
-      return { model: 'smart', maxTokens: 3000, effort: 'medium', system: [{ type: 'text', text: rules }, { type: 'text', text: libraryText(), cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }] };
+      return { model: 'smart', maxTokens: 3000, effort: 'medium', demo: () => Demo.estimation(ctx), pace: { first: 1000, chunk: 10, delay: 28, jitter: 30, linePause: 220 }, system: [{ type: 'text', text: rules }, { type: 'text', text: libraryText(), cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }] };
     },
     facture(ctx) {
       const rules = `Tu saisis les factures des fournisseurs du bâtiment pour Lemaire Rénovation (rénovation, région lyonnaise).
@@ -306,18 +335,18 @@ Uniquement des lignes JSON, une par ligne, sans texte autour, dans cet ordre :
       const block = p.mime === 'application/pdf'
         ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: p.data } }
         : { type: 'image', source: { type: 'base64', media_type: p.mime, data: p.data } };
-      return { model: 'smart', maxTokens: 4000, effort: 'medium', system: rules, messages: [{ role: 'user', content: [block, { type: 'text', text: `Date du jour : ${U.todayISO()}\nChantiers ouverts :\n${ctx.chantiers}\n\nSaisis cette facture.` }] }] };
+      return { model: 'smart', maxTokens: 4000, effort: 'medium', demo: () => Demo.facture(ctx), pace: { first: 1700, chunk: 9, delay: 28, jitter: 30, linePause: 260 }, system: rules, messages: [{ role: 'user', content: [block, { type: 'text', text: `Date du jour : ${U.todayISO()}\nChantiers ouverts :\n${ctx.chantiers}\n\nSaisis cette facture.` }] }] };
     },
-    messageOuvrier(ctx) {
+    messageOuvrier(ctx, data) {
       const ent = Store.data.entreprise;
       const rules = `Tu écris, au nom de ${ent.prenomPatron || 'Thomas'}, patron de ${ent.nom}, le SMS envoyé à un compagnon pour l'affecter à un chantier.
 Style : tutoiement, direct et chaleureux, comme un patron qui écrit vite et clairement. 2 à 3 phrases, 300 caractères maximum. Pas de formule de politesse, pas de hashtag, un emoji au plus.
 Contenu : quand (jour et heure de début), où (nom du client + adresse courte), ce qu'il y a à faire ce jour-là, et le matériel ou l'outil à prendre quand c'est utile. Ajoute l'info d'accès si elle compte (code, clés).
 Termine par « ${ent.prenomPatron || 'Thomas'} ».
 Réponds uniquement avec le texte du SMS.`;
-      return { model: 'fast', maxTokens: 400, effort: 'low', system: rules, messages: [{ role: 'user', content: ctx } ] };
+      return { model: 'fast', maxTokens: 400, effort: 'low', demo: () => Demo.messageOuvrier(data), pace: { first: 650, chunk: 3, delay: 16, jitter: 22 }, system: rules, messages: [{ role: 'user', content: ctx }] };
     },
-    relance(ctx, canal) {
+    relance(ctx, canal, data) {
       const ent = Store.data.entreprise;
       const rules = `Tu rédiges, au nom de ${ent.patron} (${ent.nom}, ${ent.tel}), la relance d'un devis resté sans réponse.
 Objectif : obtenir une réponse sans jamais mettre la pression. Ton chaleureux, professionnel et humain, vouvoiement.
@@ -326,7 +355,7 @@ Propose une aide concrète : répondre aux questions, ajuster une option ou la g
 Pas de fausse urgence, pas de remise inventée, pas de prix modifié.
 ${canal === 'email' ? `Canal : e-mail. Première ligne « Objet : … », puis un message de 5 à 8 lignes, signé « ${ent.patron} — ${ent.nom} — ${ent.tel} ».` : `Canal : SMS. 3 phrases maximum, 420 caractères maximum, signé « ${ent.prenomPatron || ent.patron} – ${ent.nom} ».`}
 Réponds uniquement avec le message.`;
-      return { model: 'fast', maxTokens: 700, effort: 'low', system: rules, messages: [{ role: 'user', content: ctx }] };
+      return { model: 'fast', maxTokens: 700, effort: 'low', demo: () => Demo.relance(data, canal), pace: { first: 700, chunk: 4, delay: 14, jitter: 18 }, system: rules, messages: [{ role: 'user', content: ctx }] };
     },
   };
 

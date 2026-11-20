@@ -12,7 +12,16 @@ Application de démo (entreprise fictive) en **HTML + CSS + JavaScript**, sans i
 
 > Le micro et l'appareil photo du **téléphone** exigent une adresse en `https://` : voir l'étape 3.
 
-## 2. Brancher l'IA (sinon chaque écran affiche « Ajoute ta clé … pour activer »)
+## 2. L'IA : mode démo par défaut, vraie IA en option
+
+**Sans aucune clé, l'application fonctionne en mode démo.** Devis dicté, estimation, facture en photo, messages aux ouvriers, relances, visualisation : chaque fonction affiche un résultat préparé, réaliste et calculé avec la bibliothèque de prix. Le résultat s'écrit en direct, comme une vraie IA, et rien n'indique à l'écran que c'est un exemple. Seuls les Réglages précisent « mode démo ».
+
+Fichiers prévus pour tourner tes vidéos :
+- **Visualisation IA** : la photo du jardin est déjà chargée. Appuie sur « Générer la visualisation » → la piscine apparaît avec le curseur avant / après. Pour filmer la prise de photo, enregistre d'abord sur ton téléphone l'image `https://lemaire-renovation.vercel.app/assets/img/demo/jardin-avant.jpg`, puis choisis-la avec « Changer ».
+- **Facture en photo** : ouvre (ou imprime) `https://lemaire-renovation.vercel.app/assets/demo/facture-odelys.html` et prends-la en photo. Les lignes lues correspondent exactement à cette facture.
+- **Devis dicté** : par exemple « Salle de bain de 6 m² chez Madame Fontaine, on enlève la baignoire pour une douche à l'italienne de 90 par 140, faïence jusqu'au plafond, WC suspendu, gamme confort ». Le client cité est sélectionné tout seul. Cuisine, peinture, sols, isolation, électricité, fenêtres… sont aussi reconnus, ainsi que la surface dictée.
+
+Pour passer un jour aux vrais résultats, branche une des deux options ci-dessous : l'application bascule toute seule.
 
 ### Option A — Serveur sécurisé Supabase (recommandé, clés jamais dans le navigateur)
 
@@ -68,9 +77,9 @@ npx vercel --prod
 | Moment | Où | Astuce |
 |---|---|---|
 | Dicter 30 s → devis ligne par ligne → PDF | Générateur de Devis | Choisis le client, touche le gros micro, parle, puis « Générer le devis » → bouton **PDF** |
-| Glisser un ouvrier → il reçoit le SMS | Planning | Mets **ton numéro** sur la fiche d'un ouvrier (Équipe → crayon). Appui long sur l'ouvrier, glisse-le sur un chantier |
-| Facture en photo → lignes remplies | Factures & Réglages | « Prendre en photo » : l'IA remplit et range dans le bon chantier |
-| Salle de bain + « Moderne » → avant / après | Visualisation IA | Le curseur balaie tout seul, puis fais-le glisser au doigt |
+| Glisser un ouvrier → son message part par SMS | Planning | Appui long sur l'ouvrier, glisse-le sur un chantier : le message s'écrit, puis « Envoyer le SMS » (simulé en mode démo ; le bouton WhatsApp envoie vraiment, mets ton numéro sur la fiche de l'ouvrier) |
+| Facture en photo → lignes remplies | Factures & Réglages | Photographie la facture `assets/demo/facture-odelys.html` : les lignes se remplissent et la facture est rangée dans le chantier Dupont |
+| Jardin → piscine, avant / après | Visualisation IA | Photo déjà chargée, projet « Piscine » : « Générer la visualisation », le curseur balaie tout seul, puis fais-le glisser au doigt |
 | Surface + type → fourchette de prix | Estimation automatique | « Transformer en devis » enchaîne sur le générateur |
 
 Remettre la démo à zéro : **Réglages → Données de démo → Réinitialiser**.
@@ -80,3 +89,9 @@ Animations : si ton appareil a le réglage « réduire les animations » activé
 ## Structure
 
 `index.html` (l'app) · `assets/css/app.css` (design) · `assets/js/` (logique + une page par fichier) · `supabase/functions/api/index.ts` (serveur : PIN, IA en streaming, images, SMS, données) · `supabase/schema.sql` + `seed.sql` · `PLAN.md` (choix techniques).
+
+## Crédits
+
+- Photo du jardin : Josh Lemmon sur Unsplash (licence Unsplash : usage commercial autorisé, modification permise).
+- Piscine ajoutée à cette même photo avec le modèle open source FLUX.1 Kontext [dev] (Black Forest Labs). Les images produites peuvent être utilisées à des fins commerciales.
+- Icônes : Lucide (licence ISC).

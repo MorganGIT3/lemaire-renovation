@@ -170,7 +170,7 @@ ${hist || '- aucun'}`;
       bubble.innerHTML = '<span class="caret"></span>';
       const caret = bubble.firstElementChild;
       try {
-        await AI.stream(AI.PROMPTS.relance(ctx(), canal), { signal: ctrl.signal, onText: (dl, full) => { text = full; caret.textContent = full; }, onReset: () => { caret.textContent = ''; } });
+        await AI.stream(AI.PROMPTS.relance(ctx(), canal, { c, d, t }), { signal: ctrl.signal, onText: (dl, full) => { text = full; caret.textContent = full; }, onReset: () => { caret.textContent = ''; } });
         text = text.trim();
         status.innerHTML = `${U.checkSVG('sm')}<span>Relance prête — tu peux la modifier</span>`;
         bubble.innerHTML = `<textarea id="rText" rows="6">${U.esc(text)}</textarea>`;

@@ -105,7 +105,7 @@
   function updateAIStatus() {
     const el = $('#aiStatus'); if (!el) return;
     const t = AI.can('text');
-    const txt = t === 'server' ? 'IA connectée · serveur' : t === 'direct' ? 'IA connectée · cet appareil' : 'IA à brancher';
+    const txt = t === 'server' ? 'IA connectée · serveur' : t === 'direct' ? 'IA connectée · cet appareil' : t === 'demo' ? 'IA active' : 'IA à brancher';
     el.innerHTML = `<span class="dot ${t ? 'on' : 'warn'}"></span><span>${txt}</span>`;
     const tb = $('#tbRight');
     if (tb) tb.innerHTML = `<a class="tb-btn" href="#/plus/reglages" aria-label="${txt}" title="${txt}"><span class="dot ${t ? 'on' : 'warn'}"></span></a>`;
