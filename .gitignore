@@ -1,0 +1,9 @@
+# Fichiers locaux à ne pas publier
+.vercel/
+node_modules/
+.claude/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
