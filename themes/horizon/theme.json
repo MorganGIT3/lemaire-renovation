@@ -1,0 +1,11 @@
+{
+  "id": "horizon",
+  "name": "Horizon",
+  "title": "Lemaire Rénovation — Horizon",
+  "description": "Lemaire Rénovation — La rénovation sans mauvaise surprise. Devis, chantiers, planning et équipe.",
+  "themeColor": "#F4F5F7",
+  "fonts": [
+    "https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap"
+  ],
+  "favicon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#0B0D12\"/><path d=\"M10 31h28\" stroke=\"#2447F5\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M15 31V21.5L24 14l9 7.5V31\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>"
+}

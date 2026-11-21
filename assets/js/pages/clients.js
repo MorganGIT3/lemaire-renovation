@@ -5,7 +5,7 @@
   'use strict';
   const U = window.U, $ = U.$, $$ = U.$$;
   const PALETTE = ['#7C3AED', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#6366F1', '#14B8A6', '#EF4444', '#8B5CF6', '#0284C7'];
-  const colorOf = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
+  const colorOf = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return U.tint(PALETTE[h % PALETTE.length]); };
   const avatarC = (c, cls = '') => `<span class="av ${cls}" style="--c:${colorOf(c.nom)}">${U.esc((c.prenom[0] || '') + (c.nom[0] || '')).toUpperCase()}</span>`;
 
   function clientInfo(c) {
@@ -140,7 +140,7 @@
           return inf.sites.length ? `<div class="list" style="margin:-6px -18px -18px">${inf.sites.map((s) => `<a class="li" href="#/chantiers/${s.id}"><span class="tsite" style="padding:0;border:0"><span class="ph" ${U.bgAttr(s.photo)}></span></span><div class="grow"><div class="t">${U.esc(s.titre)}</div><div class="s">${U.esc(s.ville)} · ${U.fmtDate(s.debut)} → ${U.fmtDate(s.fin)}</div><div class="progress thin mt-8" style="max-width:260px"><i style="--w:${Biz.progress(s)}%"></i></div></div><div class="r">${Pages.chantiers.statusBadge(s)}</div></a>`).join('')}</div>` : `<div class="empty">${icon('hard-hat', '', 26)}<b>Pas encore de chantier</b>Il démarrera à la signature d'un devis.</div>`;
         },
         devis() {
-          return inf.devis.length ? `<div class="list" style="margin:-6px -18px -18px">${inf.devis.slice().sort((a, b) => (a.dateCreation < b.dateCreation ? 1 : -1)).map((d) => { const st = Biz.stage(d.stage); return `<a class="li" href="#/devis/${d.id}"><span class="ico-tile sm" style="background:color-mix(in srgb, ${st.color} 12%, #fff);color:${st.color}">${icon(st.icon, '', 16)}</span><div class="grow"><div class="t">${U.esc(d.titre)}</div><div class="s">${U.esc(d.numero)} · ${U.fmtDate(d.dateCreation)}</div></div><div class="r"><div class="num b">${U.eur(Biz.devisHT(d))}</div><div class="s">${st.label}</div></div></a>`; }).join('')}</div>` : `<div class="empty">${icon('file-text', '', 26)}<b>Aucun devis</b><a class="btn btn-primary btn-sm" href="#/devis">Créer un devis</a></div>`;
+          return inf.devis.length ? `<div class="list" style="margin:-6px -18px -18px">${inf.devis.slice().sort((a, b) => (a.dateCreation < b.dateCreation ? 1 : -1)).map((d) => { const st = Biz.stage(d.stage); return `<a class="li" href="#/devis/${d.id}"><span class="ico-tile sm" style="background:color-mix(in srgb, ${st.color} 12%, var(--surface, #fff));color:${st.color}">${icon(st.icon, '', 16)}</span><div class="grow"><div class="t">${U.esc(d.titre)}</div><div class="s">${U.esc(d.numero)} · ${U.fmtDate(d.dateCreation)}</div></div><div class="r"><div class="num b">${U.eur(Biz.devisHT(d))}</div><div class="s">${st.label}</div></div></a>`; }).join('')}</div>` : `<div class="empty">${icon('file-text', '', 26)}<b>Aucun devis</b><a class="btn btn-primary btn-sm" href="#/devis">Créer un devis</a></div>`;
         },
       };
       const paint = (anim) => { const host = $('#clTab', el); host.innerHTML = tabs[tab](); U.stagger(host); U.hydrateMedia(host); if (anim) U.animate(host, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); };

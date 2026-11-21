@@ -39,7 +39,7 @@
       el.innerHTML = App.hero({
         kicker: `${icon('kanban', '', 15)}Suivi commercial`,
         title: 'CRM Pipeline',
-        sub: `${s0.count} opportunités · glisse une carte pour la faire avancer${s0.stale ? ` · <b style="color:#FDE68A">${s0.stale} devis à relancer</b>` : ''}`,
+        sub: `${s0.count} opportunités · glisse une carte pour la faire avancer${s0.stale ? ` · <b class="hero-warn">${s0.stale} devis à relancer</b>` : ''}`,
         actions: `<a class="btn btn-white press" href="#/devis">${icon('mic')}Nouveau devis</a>`,
         stats: `<div class="hstat"><b class="num" id="sOpen" data-count="${Math.round(s0.total)}" data-fmt="eur">0</b><span>en cours de négociation (HT)</span></div><div class="hstat"><b class="num" id="sSigned" data-count="${Math.round(s0.signed)}" data-fmt="eur">0</b><span>signés ce mois</span></div><div class="hstat"><b class="num" id="sStale">${s0.stale}</b><span>à relancer</span></div>`,
       }) + `<div class="page-body"><div class="kanban noscroll" id="kanban">${Biz.STAGES.map((st) => `<section class="kcol rise" data-drop data-stage="${st.id}" style="--c:${st.color}"><div class="kcol-head"><span class="cdot"></span><span class="ttl">${st.label}</span><span class="cnt" data-cnt></span><span class="sum num" data-sum></span></div><div class="kcards" data-cards></div></section>`).join('')}</div></div>`;

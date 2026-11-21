@@ -28,11 +28,11 @@
     [/^\/plus$/, 'plus', 'plus'], [/^\/plus\/(\w+)$/, 'plus', 'plus'],
   ];
 
-  const App = (window.App = {
-    NAV, cleanup: null, token: 0, nav: null,
-    go(path) { if (location.hash === '#' + path) route(); else location.hash = '#' + path; },
-    hero(o) {
-      return `<section class="hero ${o.photo ? 'has-photo' : ''}">
+  // Design alternatif éventuel (assets/theme/theme.js) : il peut redessiner l'en-tête, la navigation,
+  // l'écran PIN et les transitions. Sans lui, l'application garde son design d'origine.
+  const TH = () => window.THEME || {};
+  function defaultHero(o) {
+    return `<section class="hero ${o.photo ? 'has-photo' : ''}">
         ${o.photo ? `<div class="hero-photo" ${U.bgAttr(o.photo)}></div>` : ''}<span class="orb2"></span>
         ${o.back ? `<a class="back-link" href="${o.back.href}">${icon('arrow-left', '', 17)}${U.esc(o.back.label)}</a>` : ''}
         <div class="hero-top"><div class="kicker">${o.kicker || ''}</div>${o.right || ''}</div>
@@ -42,7 +42,12 @@
         ${o.stats ? `<div class="hero-stats noscroll">${o.stats}</div>` : ''}
         ${o.extra || ''}
       </section>`;
-    },
+  }
+
+  const App = (window.App = {
+    NAV, cleanup: null, token: 0, nav: null, page: null,
+    go(path) { if (location.hash === '#' + path) route(); else location.hash = '#' + path; },
+    hero(o) { return TH().hero ? TH().hero(o, defaultHero) : defaultHero(o); },
     refresh() { route(true); },
   });
 
@@ -74,14 +79,16 @@
         <div class="sb-user"><span class="av" style="--c:#1E1B4B">${U.esc(U.initials({ prenom: e.prenomPatron || 'T', nom: (e.patron || 'L L').split(' ').slice(-1)[0] }))}</span><div class="who"><b>${U.esc(e.patron)}</b><span>Gérant</span></div></div>
       </div>`;
     U.hydrateMedia($('#sidebar'));
-    $('#collapseBtn').addEventListener('click', () => {
-      const on = !$('#app').classList.contains('collapsed');
-      $('#app').classList.toggle('collapsed', on); Settings.set('sbCollapsed', on);
+    const on = (sel, ev, fn) => { const x = $(sel); if (x) x.addEventListener(ev, fn); };
+    on('#collapseBtn', 'click', () => {
+      const v = !$('#app').classList.contains('collapsed');
+      $('#app').classList.toggle('collapsed', v); Settings.set('sbCollapsed', v);
       setTimeout(placeIndicator, 320);
     });
-    $('#drawerClose').addEventListener('click', closeDrawer);
-    $('#nav').addEventListener('click', (e) => { if (e.target.closest('.nav-item')) closeDrawer(); });
-    $('#aiStatus').addEventListener('click', closeDrawer);
+    on('#drawerClose', 'click', closeDrawer);
+    on('#nav', 'click', (e) => { if (e.target.closest('.nav-item')) closeDrawer(); });
+    on('#aiStatus', 'click', closeDrawer);
+    if (TH().sidebar) TH().sidebar($('#sidebar'), { closeDrawer, openDrawer });
     if (App.nav) setActive(App.nav, true);
     updateAIStatus();
   }
@@ -90,7 +97,11 @@
     if (!ind) return;
     if (!a) { ind.style.opacity = 0; return; }
     if (instant) ind.style.transition = 'none';
-    ind.style.transform = `translateY(${a.offsetTop}px)`;
+    if (TH().navFree) {
+      // Indicateur libre (navigation horizontale ou en grille) : il suit position et taille de l'élément actif
+      ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+      ind.style.width = a.offsetWidth + 'px';
+    } else ind.style.transform = `translateY(${a.offsetTop}px)`;
     ind.style.height = a.offsetHeight + 'px';
     ind.style.opacity = 1;
     if (instant) { ind.offsetWidth; ind.style.transition = ''; }
@@ -99,7 +110,10 @@
     App.nav = id;
     $$('.nav-item').forEach((a) => a.classList.toggle('active', a.dataset.nav === id));
     placeIndicator(instant);
+    U.bus.emit('route', { nav: id, instant: !!instant });
   }
+  App.openDrawer = () => openDrawer();
+  App.closeDrawer = () => closeDrawer();
   function openDrawer() { $('#app').classList.add('drawer-open'); requestAnimationFrame(() => placeIndicator(true)); }
   function closeDrawer() { $('#app').classList.remove('drawer-open'); }
   function updateAIStatus() {
@@ -142,12 +156,17 @@
     // Réglage « réduire les animations » : fondus seulement, aucun mouvement
     const soft = U.reduced();
     const animated = !!oldPage && !keep;
+    const TR = TH().route;
     // L'en-tête est visible à l'écran (et le restera) : on le garde en place pendant la transition
-    const heroMode = animated && y0 < 90 && restoreY < 90;
+    const heroMode = !TR && animated && y0 < 90 && restoreY < 90;
 
     /* 1. Sortie rapide de l'ancienne page */
     let oldHero = null, H1 = 0, ghost = null;
-    if (animated) {
+    if (animated && TR && TR.out) {
+      // Transition propre au design actif
+      try { await TR.out({ view, oldPage, dir, dx, soft, anim, y0, tok, path, nav }); } catch (e) { console.error(e); }
+      if (tok !== App.token) return;
+    } else if (animated) {
       oldHero = oldPage.querySelector('.hero');
       if (heroMode && oldHero) {
         H1 = oldHero.getBoundingClientRect().height;
@@ -183,9 +202,12 @@
     U.hydrateMedia(wrap);
     document.title = (P.title ? P.title + ' · ' : '') + (Store.data.entreprise.nom || 'Lemaire Rénovation');
     view.focus({ preventScroll: true });
+    App.page = page;
+    U.bus.emit('page', { page, nav, path, wrap, keep, dir });
     if (keep) return;
 
     /* 3. Entrée */
+    if (TR && TR.in) { try { TR.in({ view, wrap, oldPage, dir, dx, soft, anim, first: !oldPage, path, nav, page }); } catch (e) { console.error(e); } return; }
     const newHero = wrap.querySelector('.hero');
     if (!heroMode || !oldHero || !newHero) {
       // Première ouverture, ou page défilée : simple fondu avec un léger glissement
@@ -226,10 +248,11 @@
       const el = $('#pin');
       const e = Store.data.entreprise;
       const prompts = { server: 'Entre ton code PIN', local: 'Entre ton code PIN', create: 'Choisis un code PIN (4 à 8 chiffres)', confirm: 'Confirme ton code PIN' };
+      const TP = TH().pin || {};
       el.hidden = false;
-      el.innerHTML = `<div class="pin-card">
-        <span class="logo-mark ${e.logo ? 'custom' : ''}" ${e.logo ? U.bgAttr(e.logo) : ''}></span>
-        <h1>${U.esc(e.nom)}</h1><div class="slogan">${U.esc(e.slogan)}</div>
+      el.innerHTML = `${TP.decor ? TP.decor(e) : ''}<div class="pin-card">
+        ${TP.head ? TP.head(e) : `<span class="logo-mark ${e.logo ? 'custom' : ''}" ${e.logo ? U.bgAttr(e.logo) : ''}></span>
+        <h1>${U.esc(e.nom)}</h1><div class="slogan">${U.esc(e.slogan)}</div>`}
         <div class="prompt" id="pinPrompt"></div>
         <div class="pin-dots" id="pinDots"></div>
         <div class="pin-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="pin-key" data-k="${n}">${n}</button>`).join('')}
@@ -247,9 +270,10 @@
       };
       const fail = (t) => { msg.textContent = t; dots.classList.add('err'); const c = $('.pin-card', el); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); U.buzz([30, 40, 30]); setTimeout(() => { dots.classList.remove('err'); code = ''; paint(); }, 450); };
       const unlock = () => {
-        sessionStorage.setItem('lemaire-unlocked', '1'); U.buzz(18);
+        sessionStorage.setItem(U.ns('lemaire-unlocked'), '1'); U.buzz(18);
         el.classList.add('unlock');
-        setTimeout(() => { el.hidden = true; el.classList.remove('unlock'); el.innerHTML = ''; document.removeEventListener('keydown', onKey); resolve(); }, 640);
+        if (TP.unlock) { try { TP.unlock(el); } catch (err) { console.error(err); } }
+        setTimeout(() => { el.hidden = true; el.classList.remove('unlock'); el.innerHTML = ''; document.removeEventListener('keydown', onKey); resolve(); }, TP.unlockMs || 640);
       };
       const submit = async () => {
         if (code.length < 4) return fail('Au moins 4 chiffres');
@@ -285,7 +309,7 @@
       paint();
     });
   }
-  App.lock = async () => { sessionStorage.removeItem('lemaire-unlocked'); await lockScreen(); route(); };
+  App.lock = async () => { sessionStorage.removeItem(U.ns('lemaire-unlocked')); await lockScreen(); route(); };
 
   /* =====================================================================
      Démarrage
@@ -299,19 +323,21 @@
     $('#scrim').addEventListener('click', closeDrawer);
     if (Settings.get('sbCollapsed')) $('#app').classList.add('collapsed');
     renderSidebar();
+    if (TH().init) { try { TH().init(); } catch (e) { console.error(e); } }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
     window.addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', window.scrollY > 8), { passive: true });
     window.addEventListener('resize', U.debounce(() => placeIndicator(true), 120));
     U.bus.on('ai-status', updateAIStatus);
     U.bus.on('entreprise', () => { renderSidebar(); });
 
-    const unlocked = sessionStorage.getItem('lemaire-unlocked') === '1' && (!AI.serverConfigured() || Settings.get('pinOk'));
+    const unlocked = sessionStorage.getItem(U.ns('lemaire-unlocked')) === '1' && (!AI.serverConfigured() || Settings.get('pinOk'));
     if (!unlocked) await lockScreen();
     else if (AI.serverConfigured()) await AI.refresh();
     updateAIStatus();
     AI.warmup();
     window.addEventListener('hashchange', () => route());
     route();
+    if (TH().ready) { try { TH().ready(); } catch (e) { console.error(e); } }
     if (Sync.enabled()) Sync.pull().then((changed) => { if (changed) { renderSidebar(); route(true); U.toast('Données synchronisées avec Supabase', { type: 'success', icon: 'cloud-upload' }); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeIndicator(true));
   }

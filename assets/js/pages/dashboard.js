@@ -53,7 +53,7 @@
             <div class="kpi-val num" data-count="${k.taux}" data-fmt="pct">0 %</div>
             <div class="kpi-label">Taux de signature</div>
             <div class="kpi-foot">${k.signes} signés sur ${k.emis} · 6 mois</div>
-            <div class="kpi-ring">${Charts.ring(k.taux, { size: 50, stroke: 6, label: false, color: '#10B981' })}</div>
+            <div class="kpi-ring">${Charts.ring(k.taux, { size: 50, stroke: 6, label: false, color: 'var(--green)' })}</div>
           </div>
           <a class="card kpi rise lift" href="#/chantiers">
             <div class="kpi-top"><span class="ico-tile sm amber">${icon('hard-hat', '', 17)}</span>${k.retard ? `<span class="trend down">${icon('triangle-alert')}${k.retard} en retard</span>` : ''}</div>

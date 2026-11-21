@@ -1,0 +1,11 @@
+{
+  "id": "chantier",
+  "name": "Chantier",
+  "title": "Lemaire Rénovation — Chantier",
+  "description": "Lemaire Rénovation — La rénovation sans mauvaise surprise. Devis, chantiers, planning et équipe.",
+  "themeColor": "#111111",
+  "fonts": [
+    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+  ],
+  "favicon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" fill=\"#FFC400\"/><path d=\"M0 40 L8 48 H0Z M8 48 L48 8 V16 L16 48Z M24 48 L48 24 V32 L32 48Z M40 48 L48 40 V48Z\" fill=\"#111\"/><path d=\"M12 10h7v17h12v6H12z\" fill=\"#111\"/></svg>"
+}

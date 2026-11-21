@@ -85,7 +85,7 @@
       const c = Biz.client(fd.get('client'));
       const type = fd.get('type');
       const photos = { 'Salle de bain': '1552321554-5fefe8c9ef14', 'Cuisine': '1556911220-bff31c812dba', 'Rénovation complète': '1502672260266-1c1ef2d93688', 'Rénovation énergétique': '1570129477492-45c003edd2be', 'Peinture & sols': '1586023492125-27b2c045efd7', 'Gros œuvre': '1504307651254-35680f356dfd', 'Électricité & plâtrerie': '1568605114967-8130f3a36994' };
-      const ch = { id: U.uid('ch'), clientId: c.id, devisId: null, titre: String(fd.get('titre')).trim(), type, adresse: c.adresse, cp: c.cp, ville: c.ville, statut: fd.get('debut') <= U.todayISO() ? 'en_cours' : 'a_venir', debut: fd.get('debut'), fin: fd.get('fin'), budget: U.parseNum(fd.get('budget')), couleur: ['#7C3AED', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#6366F1', '#14B8A6'][Store.list('chantiers').length % 7], photo: 'https://images.unsplash.com/photo-' + (photos[type] || photos['Rénovation complète']) + '?auto=format&fit=crop&w=1200&q=72', equipe: $$('.chip.on', body).map((b) => b.dataset.o), acces: '', etapes: [], photos: { avant: [], pendant: [], apres: [] }, depenses: [], notes: [] };
+      const ch = { id: U.uid('ch'), clientId: c.id, devisId: null, titre: String(fd.get('titre')).trim(), type, adresse: c.adresse, cp: c.cp, ville: c.ville, statut: fd.get('debut') <= U.todayISO() ? 'en_cours' : 'a_venir', debut: fd.get('debut'), fin: fd.get('fin'), budget: U.parseNum(fd.get('budget')), couleur: U.tint(['#7C3AED', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#6366F1', '#14B8A6'][Store.list('chantiers').length % 7]), photo: 'https://images.unsplash.com/photo-' + (photos[type] || photos['Rénovation complète']) + '?auto=format&fit=crop&w=1200&q=72', equipe: $$('.chip.on', body).map((b) => b.dataset.o), acces: '', etapes: [], photos: { avant: [], pendant: [], apres: [] }, depenses: [], notes: [] };
       Store.add('chantiers', ch, true);
       s.close(); U.toast('Chantier créé', { type: 'success' }); App.go('/chantiers/' + ch.id);
     });
@@ -105,7 +105,7 @@
         back: { href: '#/chantiers', label: 'Mes Chantiers' },
         kicker: `${statusBadge(ch, 'glass')}<span class="badge glass">${icon(Biz.TYPE_ICONS[ch.type] || 'hammer', '', 14)}${U.esc(ch.type)}</span>`,
         title: U.esc(ch.titre),
-        sub: `<a href="#/clients/${c.id}" style="color:#fff;font-weight:600;text-decoration:none">${U.esc(Biz.clientName(c))}</a> · ${U.esc(adr)}`,
+        sub: `<a class="hero-link" href="#/clients/${c.id}">${U.esc(Biz.clientName(c))}</a> · ${U.esc(adr)}`,
         actions: `<a class="btn btn-white press" href="${U.mapsLink(adr)}" target="_blank" rel="noopener">${icon('navigation')}Itinéraire</a><a class="btn btn-glass press" href="${U.telLink(c.tel)}">${icon('phone')}Appeler</a><a class="btn btn-glass press" href="#/planning">${icon('calendar-days')}Planifier</a>`,
       }) + `<div class="page-body">
         <div class="detail-kpis" id="dkpis"></div>

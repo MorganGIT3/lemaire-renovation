@@ -4,6 +4,27 @@ Application de démo (entreprise fictive) en **HTML + CSS + JavaScript**, sans i
 
 **En ligne : https://lemaire-renovation.vercel.app** — chaque envoi sur la branche `main` de ce dépôt met le site à jour automatiquement (Vercel).
 
+## 5 autres designs, mêmes fonctions
+
+Même application (devis dicté, estimation, chantiers, planning, CRM, visualisation, équipe, clients, factures, réglages, mode démo), cinq habillages complètement différents. Chacun a sa propre adresse et **son propre code PIN, à choisir à la première ouverture**.
+
+| Design | Adresse | L'esprit |
+|---|---|---|
+| **Atelier** | https://lemaire-atelier.vercel.app | Monographie d'architecte : papier, encre, terre cuite, grands titres serif, sommaire numéroté |
+| **Chantier** | https://lemaire-chantier.vercel.app | Signalétique de chantier : jaune sécurité, noir, rubans rayés, onglets en bas sur téléphone |
+| **Graphite** | https://lemaire-graphite.vercel.app | Haut de gamme de nuit : noir, laiton, ivoire, lumière qui suit le doigt, cadran d'accès |
+| **Nordique** | https://lemaire-nordique.vercel.app | Application douce : pastels, eucalyptus, dock flottant avec le micro au centre |
+| **Horizon** | https://lemaire-horizon.vercel.app | Produit premium : grandes photos d'intérieurs, bleu cobalt, verre dépoli, écran d'accès façon téléphone |
+
+Comment c'est fait (pour modifier) :
+- `themes/<design>/` : la feuille de style (`theme.css`), le comportement propre au design (`theme.js` : en-tête, navigation, écran PIN, transitions) et sa fiche (`theme.json` : nom, polices, icône).
+- `designs/<design>/` : le dossier complet et autonome de chaque design (double-clic sur `index.html` pour l'ouvrir). Il est fabriqué automatiquement : ne le modifie pas à la main.
+- Après une modification de l'application ou d'un thème, refabrique les dossiers puis envoie sur GitHub : chaque site se met à jour tout seul.
+
+```powershell
+node outils/designs.cjs
+```
+
 ## 1. Ouvrir l'application
 
 - **Sur l'ordinateur** : double-clic sur `index.html` → elle s'ouvre dans Google Chrome.
@@ -88,10 +109,12 @@ Animations : si ton appareil a le réglage « réduire les animations » activé
 
 ## Structure
 
-`index.html` (l'app) · `assets/css/app.css` (design) · `assets/js/` (logique + une page par fichier) · `supabase/functions/api/index.ts` (serveur : PIN, IA en streaming, images, SMS, données) · `supabase/schema.sql` + `seed.sql` · `PLAN.md` (choix techniques).
+`index.html` (l'app) · `assets/css/app.css` (design) · `assets/js/` (logique + une page par fichier) · `themes/` + `designs/` + `outils/designs.cjs` (les 5 autres designs) · `supabase/functions/api/index.ts` (serveur : PIN, IA en streaming, images, SMS, données) · `supabase/schema.sql` + `seed.sql` · `PLAN.md` (choix techniques).
 
 ## Crédits
 
 - Photo du jardin : Josh Lemmon sur Unsplash (licence Unsplash : usage commercial autorisé, modification permise).
 - Piscine ajoutée à cette même photo avec le modèle open source FLUX.1 Kontext [dev] (Black Forest Labs). Les images produites peuvent être utilisées à des fins commerciales.
 - Icônes : Lucide (licence ISC).
+- Photos des chantiers et des en-têtes du design Horizon : Unsplash (licence Unsplash).
+- Polices (Google Fonts, licence libre) : Fraunces, Instrument Sans, Barlow, Barlow Condensed, JetBrains Mono, Cormorant Garamond, Manrope, Bricolage Grotesque, Figtree, Geist, Geist Mono.

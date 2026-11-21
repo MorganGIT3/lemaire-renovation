@@ -38,7 +38,7 @@
           const tot = hours.reduce((a, b) => a + b, 0);
           const two = Array.from({ length: 10 }, (_, k) => dayState(o, U.iso(U.addDays(mon, k < 5 ? k : k + 2))).kind);
           const todayChip = st.kind === 'busy'
-            ? `<a class="route-card" href="#/chantiers/${st.ch.id}" style="text-decoration:none;color:inherit;padding:10px 12px"><span class="ico-tile sm" style="background:color-mix(in srgb, ${st.ch.couleur} 14%, #fff);color:${st.ch.couleur}">${icon(Biz.TYPE_ICONS[st.ch.type] || 'hammer', '', 16)}</span><span class="grow"><b class="ellip" style="display:block;font-size:13.5px">${U.esc(Biz.clientShort(Biz.client(st.ch.clientId)))} · ${st.a.debut.replace(':', 'h')}</b><span class="small muted ellip" style="display:block">${U.esc(st.ch.adresse + ', ' + st.ch.ville)}</span></span>${icon('chevron-right', '', 16)}</a>`
+            ? `<a class="route-card" href="#/chantiers/${st.ch.id}" style="text-decoration:none;color:inherit;padding:10px 12px"><span class="ico-tile sm" style="background:color-mix(in srgb, ${st.ch.couleur} 14%, var(--surface, #fff));color:${st.ch.couleur}">${icon(Biz.TYPE_ICONS[st.ch.type] || 'hammer', '', 16)}</span><span class="grow"><b class="ellip" style="display:block;font-size:13.5px">${U.esc(Biz.clientShort(Biz.client(st.ch.clientId)))} · ${st.a.debut.replace(':', 'h')}</b><span class="small muted ellip" style="display:block">${U.esc(st.ch.adresse + ', ' + st.ch.ville)}</span></span>${icon('chevron-right', '', 16)}</a>`
             : st.kind === 'off' ? `<div class="notice gray" style="padding:10px 12px">${icon('sun', '', 18)}<span><b>${U.esc(st.label)}</b> ${ref === today ? 'aujourd\'hui' : U.fmtWeekday(ref)}</span></div>`
               : `<div class="notice green" style="padding:10px 12px">${icon('circle-check', '', 18)}<span><b>Disponible</b> — à affecter dans le planning</span></div>`;
           return `<div class="card worker lift rise" style="--i:${i};--c:${o.couleur}" data-o="${o.id}">
@@ -58,7 +58,7 @@
   };
 
   function workerSheet(o, done) {
-    const colors = ['#7C3AED', '#0EA5E9', '#F59E0B', '#EC4899', '#10B981', '#6366F1', '#14B8A6', '#EF4444'];
+    const colors = ['#7C3AED', '#0EA5E9', '#F59E0B', '#EC4899', '#10B981', '#6366F1', '#14B8A6', '#EF4444'].map(U.tint);
     const body = U.h(`<form class="form-grid two" id="wForm">
       <label class="field"><span class="label">Prénom</span><input class="input" name="prenom" value="${U.esc(o.prenom)}"></label>
       <label class="field"><span class="label">Nom</span><input class="input" name="nom" value="${U.esc(o.nom)}"></label>

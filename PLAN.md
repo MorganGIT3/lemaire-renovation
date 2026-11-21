@@ -67,3 +67,10 @@ netlify.toml / vercel.json  ← déploiement HTTPS
 - Aucune erreur dans la console.
 - Rendu vérifié en largeur téléphone (375 px) et ordinateur (1440 px).
 - Animations fluides, `prefers-reduced-motion` respecté.
+
+## Designs alternatifs (themes/ → designs/)
+
+- Le socle est commun : mêmes fichiers JavaScript, mêmes pages, mêmes données de démo. `assets/css/app.css` passe par des variables (couleurs, surfaces, polices) dont les valeurs par défaut gardent le design d'origine à l'identique.
+- Un design = `themes/<id>/theme.css` (chargé après `app.css`) + `theme.js` (objet `window.THEME`, chargé juste après `core.js`). Crochets disponibles : `hero(o, def)` (en-tête), `sidebar(el)`, `init()`, `ready()`, `pin.{decor, head, unlock, unlockMs}`, `route.{out, in}` (transitions), `colors` (palette des ouvriers, chantiers, étapes), `confetti`, `pdf` (couleurs du devis PDF), `logo`, `navFree` (indicateur de navigation libre).
+- `window.APP_NS` (injecté par `outils/designs.cjs`) sépare le stockage de chaque design : code PIN, données et photos propres, même ouverts depuis le disque.
+- `node outils/designs.cjs` fabrique `designs/<id>/` (dossier autonome). Sur Vercel, chaque projet `lemaire-<id>` a pour dossier racine `designs/<id>` et ne se reconstruit que si ce dossier change.

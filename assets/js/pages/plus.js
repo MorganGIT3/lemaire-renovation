@@ -261,7 +261,7 @@
       U.setLoading(ev.currentTarget, true);
       const prevUrl = Settings.get('apiUrl');
       Settings.set('apiUrl', url);
-      try { await AI.checkServer(pin); Settings.set('pin', pin); Settings.set('pinOk', true); sessionStorage.setItem('lemaire-unlocked', '1'); U.toast('Serveur connecté', { type: 'success', icon: 'plug' }); if (Sync.enabled()) await Sync.pull(); App.refresh(); }
+      try { await AI.checkServer(pin); Settings.set('pin', pin); Settings.set('pinOk', true); sessionStorage.setItem(U.ns('lemaire-unlocked'), '1'); U.toast('Serveur connecté', { type: 'success', icon: 'plug' }); if (Sync.enabled()) await Sync.pull(); App.refresh(); }
       catch (err) { Settings.set('apiUrl', prevUrl); msg.innerHTML = `<div class="notice red">${icon('triangle-alert', '', 18)}<span>${U.esc(err.code === 'pin' ? 'Code PIN refusé par le serveur.' : err.message)}</span></div>`; U.setLoading($('#sTest', root), false); }
     });
     const off = $('#sOff', root); off && off.addEventListener('click', () => { Settings.set('apiUrl', null); Settings.set('pin', null); Settings.set('pinOk', null); AI.status.server = null; U.bus.emit('ai-status'); U.toast('Serveur déconnecté'); App.refresh(); });

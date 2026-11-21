@@ -64,7 +64,7 @@
       const save = () => { if (!saved) { Store.add('devis', d, true); saved = true; history.replaceState(null, '', '#/devis/' + d.id); } else Store.touch('devis', d.id); };
 
       el.innerHTML = App.hero({
-        kicker: `<span class="ai-pill" style="background:rgba(255,255,255,.12);color:#fff">${icon('sparkles', '', 14)}La fonction star</span>`,
+        kicker: `<span class="ai-pill hero-pill">${icon('sparkles', '', 14)}La fonction star</span>`,
         title: isNew ? 'Générateur de Devis' : U.esc(d.numero),
         sub: isNew ? 'Dicte ton chantier comme tu le racontes. L\'IA écrit le devis ligne par ligne, avec tes prix.' : U.esc(d.titre || 'Devis'),
         actions: `<button class="btn btn-white press" id="myQuotes">${icon('folder-open')}Mes devis</button>${!isNew ? `<a class="btn btn-glass press" href="#/devis" id="newQuote">${icon('plus')}Nouveau devis</a>` : ''}`,
@@ -368,7 +368,7 @@
     const s = U.openSheet({ title: 'Mes devis', subtitle: all.length + ' devis', icon: 'folder-open', body, wide: true });
     const paint = (q) => {
       q = (q || '').toLowerCase();
-      $('#qsList', body).innerHTML = all.filter((d) => !q || (d.numero + ' ' + d.titre + ' ' + Biz.clientName(Biz.client(d.clientId))).toLowerCase().includes(q)).map((d) => { const st = Biz.stage(d.stage); return `<a class="li" href="#/devis/${d.id}"><span class="ico-tile sm" style="background:color-mix(in srgb, ${st.color} 12%, #fff);color:${st.color}">${icon(st.icon, '', 16)}</span><div class="grow"><div class="t ellip">${U.esc(d.titre)}</div><div class="s">${U.esc(d.numero)} · ${U.esc(Biz.clientName(Biz.client(d.clientId)))}</div></div><div class="r"><div class="num b">${U.eur(Biz.devisHT(d))}</div><div class="s">${d.brouillon ? 'Brouillon' : st.label}</div></div></a>`; }).join('') || '<div class="empty">Aucun devis.</div>';
+      $('#qsList', body).innerHTML = all.filter((d) => !q || (d.numero + ' ' + d.titre + ' ' + Biz.clientName(Biz.client(d.clientId))).toLowerCase().includes(q)).map((d) => { const st = Biz.stage(d.stage); return `<a class="li" href="#/devis/${d.id}"><span class="ico-tile sm" style="background:color-mix(in srgb, ${st.color} 12%, var(--surface, #fff));color:${st.color}">${icon(st.icon, '', 16)}</span><div class="grow"><div class="t ellip">${U.esc(d.titre)}</div><div class="s">${U.esc(d.numero)} · ${U.esc(Biz.clientName(Biz.client(d.clientId)))}</div></div><div class="r"><div class="num b">${U.eur(Biz.devisHT(d))}</div><div class="s">${d.brouillon ? 'Brouillon' : st.label}</div></div></a>`; }).join('') || '<div class="empty">Aucun devis.</div>';
     };
     paint('');
     $('#qsQ', body).addEventListener('input', (e) => paint(e.target.value));

@@ -1,0 +1,11 @@
+{
+  "id": "graphite",
+  "name": "Graphite",
+  "title": "Lemaire Rénovation — Graphite",
+  "description": "Lemaire Rénovation — La rénovation sans mauvaise surprise. Devis, chantiers, planning et équipe.",
+  "themeColor": "#0D0D0C",
+  "fonts": [
+    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@400;500;600;700;800&display=swap"
+  ],
+  "favicon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"24\" fill=\"#0D0D0C\"/><circle cx=\"24\" cy=\"24\" r=\"19\" fill=\"none\" stroke=\"#C9A96E\" stroke-width=\"1.4\"/><path d=\"M19 14v20h11\" fill=\"none\" stroke=\"#E9D4A8\" stroke-width=\"2.4\"/></svg>"
+}

@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   const U = window.U;
-  const KEY = 'lemaire-demo-v1';
-  const SKEY = 'lemaire-settings-v1';
+  const KEY = U.ns('lemaire-demo-v1');
+  const SKEY = U.ns('lemaire-settings-v1');
   const COLLS = ['prix', 'ouvriers', 'clients', 'devis', 'chantiers', 'factures', 'planning', 'visuels'];
 
   /* ---------- Réglages de l'appareil (jamais synchronisés) ---------- */
@@ -29,6 +29,9 @@
     }
   }
 
+  // Design alternatif : les couleurs des ouvriers et des chantiers suivent sa palette
+  const recolor = (d) => { if (!(window.THEME && window.THEME.colors)) return d; ['ouvriers', 'chantiers'].forEach((c) => (d[c] || []).forEach((o) => { if (o.couleur) o.couleur = U.tint(o.couleur); })); return d; };
+
   const Store = {
     data: null,
     load() {
@@ -36,7 +39,7 @@
       try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
       if (!d || !d.meta || d.meta.version !== 1) d = window.makeSeed();
       COLLS.forEach((c) => { if (!Array.isArray(d[c])) d[c] = []; });
-      this.data = d;
+      this.data = recolor(d);
       this.rebase();
       this.persist();
     },
@@ -46,7 +49,7 @@
       const weeks = Math.floor(U.daysBetween(anchor, U.todayISO()) / 7);
       if (weeks >= 1) { shiftDates(this.data, weeks * 7); this.data.meta.anchor = U.iso(U.addDays(anchor, weeks * 7)); }
     },
-    reset() { this.data = window.makeSeed(); this.persist(); Sync.pushAll(); U.bus.emit('data', { reset: true }); },
+    reset() { this.data = recolor(window.makeSeed()); this.persist(); Sync.pushAll(); U.bus.emit('data', { reset: true }); },
     persist() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { console.warn('Stockage local plein', e); } },
     _t: null,
     save(changes) {
@@ -68,12 +71,12 @@
      Logique métier
      ===================================================================== */
   const STAGES = [
-    { id: 'nouveau', label: 'Nouveau contact', short: 'Nouveau', color: '#64748B', icon: 'user-plus' },
-    { id: 'visite', label: 'Visite prévue', short: 'Visite', color: '#0EA5E9', icon: 'calendar' },
-    { id: 'envoye', label: 'Devis envoyé', short: 'Envoyé', color: '#7C3AED', icon: 'send' },
-    { id: 'relance', label: 'Relancé', short: 'Relancé', color: '#F59E0B', icon: 'rotate-ccw' },
-    { id: 'signe', label: 'Signé', short: 'Signé', color: '#10B981', icon: 'badge-check' },
-    { id: 'perdu', label: 'Perdu', short: 'Perdu', color: '#EF4444', icon: 'circle-x' },
+    { id: 'nouveau', label: 'Nouveau contact', short: 'Nouveau', color: U.tint('#64748B'), icon: 'user-plus' },
+    { id: 'visite', label: 'Visite prévue', short: 'Visite', color: U.tint('#0EA5E9'), icon: 'calendar' },
+    { id: 'envoye', label: 'Devis envoyé', short: 'Envoyé', color: U.tint('#7C3AED'), icon: 'send' },
+    { id: 'relance', label: 'Relancé', short: 'Relancé', color: U.tint('#F59E0B'), icon: 'rotate-ccw' },
+    { id: 'signe', label: 'Signé', short: 'Signé', color: U.tint('#10B981'), icon: 'badge-check' },
+    { id: 'perdu', label: 'Perdu', short: 'Perdu', color: U.tint('#EF4444'), icon: 'circle-x' },
   ];
   const STATUTS = {
     en_cours: { label: 'En cours', cls: 'violet' },

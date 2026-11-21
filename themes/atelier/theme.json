@@ -1,0 +1,11 @@
+{
+  "id": "atelier",
+  "name": "Atelier",
+  "title": "Lemaire Rénovation — Atelier",
+  "description": "Lemaire Rénovation — La rénovation sans mauvaise surprise. Devis, chantiers, planning et équipe.",
+  "themeColor": "#F2EDE4",
+  "fonts": [
+    "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+  ],
+  "favicon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"6\" fill=\"#1B1915\"/><path d=\"M15 37V22.5a9 9 0 0 1 18 0V37\" fill=\"none\" stroke=\"#F2EDE4\" stroke-width=\"3.4\"/><circle cx=\"24\" cy=\"30\" r=\"2.6\" fill=\"#C8673E\"/></svg>"
+}

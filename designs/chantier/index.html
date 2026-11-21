@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr" class="th-chantier">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lemaire">
+  <meta name="description" content="Lemaire Rénovation — La rénovation sans mauvaise surprise. Devis, chantiers, planning et équipe.">
+  <title>Lemaire Rénovation — Chantier</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23FFC400'/%3E%3Cpath d='M0 40 L8 48 H0Z M8 48 L48 8 V16 L16 48Z M24 48 L48 24 V32 L32 48Z M40 48 L48 40 V48Z' fill='%23111'/%3E%3Cpath d='M12 10h7v17h12v6H12z' fill='%23111'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/theme/theme.css">
+</head>
+<body>
+  <noscript><div style="padding:24px;font-family:system-ui">Active JavaScript pour utiliser Lemaire Rénovation.</div></noscript>
+
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation principale"></aside>
+    <div class="scrim" id="scrim"></div>
+    <div class="main" id="main">
+      <header class="topbar" id="topbar">
+        <button class="tb-btn press" id="menuBtn" aria-label="Ouvrir le menu"></button>
+        <a class="tb-brand" href="#/"><span class="logo-mark sm"></span><span>Lemaire</span></a>
+        <div class="tb-right" id="tbRight"></div>
+      </header>
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="pin" id="pin" hidden></div>
+  <div id="layer"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- Design « Chantier » : code PIN et données propres à ce design -->
+  <script>window.APP_NS = 'chantier';</script>
+  <!-- Configuration (adresse du serveur sécurisé, facultatif) -->
+  <script src="assets/js/config.js"></script>
+  <!-- Socle -->
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/theme/theme.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ai.js"></script>
+  <script src="assets/js/demo.js"></script>
+  <script src="assets/js/dnd.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/pdf.js"></script>
+  <!-- Pages -->
+  <script src="assets/js/pages/dashboard.js"></script>
+  <script src="assets/js/pages/estimation.js"></script>
+  <script src="assets/js/pages/chantiers.js"></script>
+  <script src="assets/js/pages/planning.js"></script>
+  <script src="assets/js/pages/crm.js"></script>
+  <script src="assets/js/pages/devis.js"></script>
+  <script src="assets/js/pages/visualisation.js"></script>
+  <script src="assets/js/pages/equipe.js"></script>
+  <script src="assets/js/pages/clients.js"></script>
+  <script src="assets/js/pages/plus.js"></script>
+  <!-- Application -->
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

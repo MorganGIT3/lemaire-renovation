@@ -235,7 +235,7 @@
     c.width = innerWidth * dpr; c.height = innerHeight * dpr; c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
     document.body.appendChild(c);
     const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
-    const cols = ['#7C3AED', '#A78BFA', '#C026D3', '#F59E0B', '#10B981', '#60A5FA', '#F472B6'];
+    const cols = (window.THEME && window.THEME.confetti) || ['#7C3AED', '#A78BFA', '#C026D3', '#F59E0B', '#10B981', '#60A5FA', '#F472B6'];
     const P = Array.from({ length: 90 }, () => ({ x, y, vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 13 - 4, r: Math.random() * 6 + 4, c: cols[(Math.random() * cols.length) | 0], a: Math.random() * 6.28, va: (Math.random() - 0.5) * 0.4, s: Math.random() > 0.5 }));
     const t0 = performance.now();
     (function frame(now) {
@@ -275,7 +275,7 @@
       if (this._db) return Promise.resolve(this._db);
       return new Promise((res, rej) => {
         if (!window.indexedDB) return rej(new Error('IndexedDB indisponible'));
-        const r = indexedDB.open('lemaire-media', 1);
+        const r = indexedDB.open(ns('lemaire-media'), 1);
         r.onupgradeneeded = () => r.result.createObjectStore('files');
         r.onsuccess = () => { this._db = r.result; res(this._db); };
         r.onerror = () => rej(r.error);
@@ -369,7 +369,7 @@
   /* ---------- Petits composants ---------- */
   function avatar(p, cls = '', status) {
     if (!p) return '';
-    const c = p.couleur || '#7C3AED';
+    const c = tint(p.couleur || '#7C3AED');
     return `<span class="av ${cls}" style="--c:${c}" title="${esc((p.prenom || '') + ' ' + (p.nom || ''))}">${esc(initials(p))}${status ? `<i class="st ${status}"></i>` : ''}</span>`;
   }
   function copyText(t) {
@@ -377,6 +377,12 @@
     const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } ta.remove(); return Promise.resolve();
   }
   function checkSVG(cls = '') { return `<svg class="check-anim ${cls}" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15.5 27.5l7 7 14-15"/></svg>`; }
+
+  /* ---------- Thèmes (designs alternatifs) ----------
+     tint : une couleur du design d'origine → sa variante dans le design actif (THEME.colors)
+     ns   : clé de stockage propre à chaque design (PIN et données séparés) */
+  const tint = (c) => { const m = window.THEME && window.THEME.colors; if (!m || !c || typeof c !== 'string') return c; return m[c.toUpperCase()] || c; };
+  const ns = (k) => (window.APP_NS ? k + '-' + window.APP_NS : k);
 
   /* ---------- Bus d'événements ---------- */
   const listeners = {};
@@ -402,6 +408,6 @@
     reduced, springCurve, SPRING, SPRING_SOFT, animate, flip, countUp, animateNumbers, stagger, buzz,
     toast, openSheet, confirmDialog, lightbox, setLoading, confetti, initSeg,
     Media, hydrateMedia, isIdb, imgAttr, bgAttr, pickFiles, fileToDataURL, loadImage, compressImage, dataURLtoBlob, dataURLparts, downloadBlob,
-    phoneE164, waLink, smsLink, telLink, mapsLink, avatar, copyText, checkSVG, bus, loadScript,
+    phoneE164, waLink, smsLink, telLink, mapsLink, avatar, copyText, checkSVG, bus, loadScript, tint, ns,
   };
 })();

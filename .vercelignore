@@ -6,3 +6,7 @@ README.md
 .vercel
 .gitignore
 .vercelignore
+designs/
+themes/
+outils/
+.claude/
